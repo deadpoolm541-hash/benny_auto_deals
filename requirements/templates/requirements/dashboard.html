@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Auto Tracker{% endblock %}
+
+{% block content %}
+<div class="search-container">
+    <form action="{% url 'dashboard' %}" method="GET" style="display: flex; width: 100%; gap: 1rem;">
+        <input type="text" name="q" class="search-input" placeholder="Search by brand, model, fuel, or customer name..." value="{{ query }}">
+        <button type="submit" class="btn btn-primary" style="padding: 0 2rem;">Search</button>
+    </form>
+</div>
+
+<div class="cards-grid">
+    {% for req in requirements %}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">{{ req.brand }} {{ req.model }}</h3>
+            <div class="card-subtitle">{{ req.customer.name }} ({{ req.customer.phone }})</div>
+        </div>
+        <div class="card-body">
+            <div class="detail-row">
+                <span class="detail-label">Budget:</span>
+                <span>
+                    {% if req.budget_min and req.budget_max %}
+                        ₹{{ req.budget_min }}L - ₹{{ req.budget_max }}L
+                    {% elif req.budget_max %}
+                        Under ₹{{ req.budget_max }}L
+                    {% else %}
+                        N/A
+                    {% endif %}
+                </span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Fuel:</span>
+                <span>{{ req.fuel|default:"Any" }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Transmission:</span>
+                <span>{{ req.transmission|default:"Any" }}</span>
+            </div>
+            {% if req.year %}
+            <div class="detail-row">
+                <span class="detail-label">Year:</span>
+                <span>{{ req.year }}</span>
+            </div>
+            {% endif %}
+            {% if req.notes %}
+            <div class="detail-row" style="margin-top: 1rem; flex-direction: column; gap: 0.25rem;">
+                <span class="detail-label">Notes:</span>
+                <span style="font-size: 0.85rem; color: var(--text-secondary);">{{ req.notes }}</span>
+            </div>
+            {% endif %}
+        </div>
+        <div class="card-actions">
+            <a href="tel:{{ req.customer.phone }}" class="btn btn-primary">Call</a>
+            <a href="https://wa.me/{{ req.customer.phone|urlencode }}" target="_blank" class="btn btn-success">WhatsApp</a>
+            <a href="{% url 'edit_requirement' req.pk %}" class="btn btn-outline">Edit</a>
+            <form action="{% url 'mark_fulfilled' req.pk %}" method="POST" style="flex: 1; display: flex;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline" style="width: 100%;" onclick="return confirm('Mark this requirement as fulfilled?')">Fulfilled</button>
+            </form>
+        </div>
+    </div>
+    {% empty %}
+    <div class="card" style="grid-column: 1 / -1; text-align: center; padding: 4rem 2rem;">
+        <h3 class="card-title">No requirements found</h3>
+        <p class="card-subtitle" style="margin-top: 0.5rem;">Try a different search or add a new requirement.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }} - Auto Tracker{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ title }}</h1>
+
+<div class="form-container">
+    <form method="POST">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+        <div style="color: var(--danger-color); margin-bottom: 1rem;">
+            {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+        
+        {% for field in form %}
+        <div class="form-group">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <div style="color: var(--danger-color); font-size: 0.875rem; margin-top: 0.25rem;">
+                {{ field.errors|striptags }}
+            </div>
+            {% endif %}
+            {% if field.help_text %}
+            <div style="color: var(--text-secondary); font-size: 0.875rem; margin-top: 0.25rem;">
+                {{ field.help_text }}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary" style="padding: 0.75rem 2rem;">Save</button>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline" style="padding: 0.75rem 2rem;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
